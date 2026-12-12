@@ -1,0 +1,29 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #f5f5f5; }
+.container { width: 95%; max-width: 1000px; margin: 0 auto; }
+
+/* Header Merah */
+.main-header { background-color: #e8202a; padding: 15px 0; text-align: center; }
+.logo { color: white; font-size: 2rem; font-weight: 900; letter-spacing: 2px; }
+.logo span { color: #ffdd00; }
+
+/* Breaking News Ticker */
+.breaking-bar { background-color: white; border-bottom: 2px solid #e8202a; overflow: hidden; }
+.flex-bar { display: flex; align-items: center; }
+.breaking-label { background-color: #e8202a; color: white; padding: 8px 15px; font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
+.ticker-wrap { width: 100%; overflow: hidden; }
+.ticker { display: inline-block; white-space: nowrap; padding-left: 100%; animation: ticker 15s linear infinite; font-weight: 500; color: #333; }
+.ticker-item { padding: 0 30px; }
+@keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+/* Grid Berita */
+.section-title { margin: 30px 0 20px; padding-left: 10px; border-left: 5px solid #e8202a; color: #333; }
+.news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.news-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.news-card img { width: 100%; height: 180px; object-fit: cover; }
+.news-card-content { padding: 15px; }
+.news-card-content h3 { font-size: 1.1rem; color: #e8202a; margin-bottom: 10px; }
+.news-card-content p { color: #666; font-size: 0.9rem; }
+
+/* Footer */
+footer { background-color: #222; color: white; text-align: center; padding: 20px 0; margin-top: 50px; font-size: 0.9rem; }
