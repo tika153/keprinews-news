@@ -1,32 +1,30 @@
-const beritaData = [
-    {
-        judul: "Pemkab Karimun Bangun Jembatan Rp 80 M",
-        deskripsi: "Proyek pembangunan jembatan di Pulau Jang resmi dimulai hari ini...",
-        gambar: "https://picsum.photos/seed/karimun/400/200"
-    },
-    {
-        judul: "Wisata Bahari Kepri Kembali Dibuka",
-        deskripsi: "Pemerintah provinsi resmi membuka kembali destinasi wisata bahari...",
-        gambar: "https://picsum.photos/seed/pantai/400/200"
-    },
-    {
-        judul: "Harga Ikan di Batam Mulai Turun",
-        deskripsi: "Menjelang akhir bulan, harga komoditas laut di pasar tradisional...",
-        gambar: "https://picsum.photos/seed/pasar/400/200"
-    }
-];
-
 const container = document.getElementById('news-container');
 
-beritaData.forEach(berita => {
-    const card = document.createElement('div');
-    card.className = 'news-card';
-    card.innerHTML = `
-        <img src="${berita.gambar}" alt="Foto Berita">
-        <div class="news-card-content">
-            <h3>${berita.judul}</h3>
-            <p>${berita.deskripsi}</p>
-        </div>
-    `;
-    container.appendChild(card);
-});
+// Menyedot berita Hiburan/Artis terbaru dari CNN Indonesia
+fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/hiburan/rss')
+    .then(response => response.json())
+    .then(data => {
+        // Ambil 6 berita teratas
+        const beritaData = data.items.slice(0, 6);
+
+        beritaData.forEach(berita => {
+            // Membersihkan teks dari tag HTML
+            const deskripsiBersih = berita.description.replace(/<[^>]*>?/gm, '').substring(0, 90) + '...';
+            // Gambar cadangan jika berita tidak punya gambar
+            const gambarBerita = berita.thumbnail ? berita.thumbnail : 'https://picsum.photos/seed/berita/400/200';
+
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.innerHTML = `
+                <img src="${gambarBerita}" alt="Foto Berita">
+                <div class="news-card-content">
+                    <h3><a href="${berita.link}" target="_blank" style="text-decoration:none; color:#e8202a;">${berita.title}</a></h3>
+                    <p>${deskripsiBersih}</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
