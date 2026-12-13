@@ -71,7 +71,7 @@
             </div>
 
             <div class="admin-box" style="margin-top: 20px;">
-                <h2>Daftar Berita (Hapus)</h2>
+                <h2>Daftar Berita (Hapus & Lihat ID)</h2>
                 <div id="listBerita"></div>
             </div>
         </div>
@@ -82,7 +82,6 @@
         const supabaseKey = 'sb_publishable_750Z066XzCcobxPwWLx-XA_hF5Tn82m';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-        // --- LOGIKA LOGIN SEDERHANA ---
         function prosesLogin() {
             const user = document.getElementById('loginUser').value;
             const pass = document.getElementById('loginPass').value;
@@ -101,9 +100,8 @@
                 muatDaftarBerita();
             }
         }
-        cekStatusLogin(); // Jalankan saat halaman dimuat
+        cekStatusLogin(); 
 
-        // --- FUNGSI UPLOAD & HAPUS ---
         async function uploadBerita() {
             const judul = document.getElementById('inputJudul').value;
             const deskripsi = document.getElementById('inputDeskripsi').value;
@@ -135,7 +133,9 @@
                     <div class="berita-item">
                         <div>
                             <span style="font-weight: bold;">${item.judul} <span style="color:#e8202a; font-size:0.8rem;">[${item.kategori}]</span></span><br>
-                            <span style="font-size: 0.8rem; color: #888;">Diunggah: ${tgl}</span>
+                            <!-- INI BAGIAN YANG MENAMPILKAN ID -->
+                            <span style="font-size: 0.8rem; color: blue; font-weight: bold;">ID Berita: ${item.id}</span> <br>
+                            <span style="font-size: 0.75rem; color: #888;">Diunggah: ${tgl}</span>
                         </div>
                         <button class="btn-hapus" onclick="hapusBerita(${item.id})">Hapus</button>
                     </div>`;
