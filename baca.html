@@ -6,8 +6,7 @@
     <title>Berita - Kepri News</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Mengatur agar kartu berada tepat di tengah dan tidak terlalu lebar di laptop */
-        .baca-container { max-width: 500px; margin: 40px auto; padding: 0 15px; }
+        .kartu-utama { max-width: 600px; margin: 30px auto; }
     </style>
 </head>
 <body>
@@ -17,9 +16,19 @@
         </div>
     </header>
     
-    <main class="baca-container">
-        <!-- Kartu berita akan muncul di sini -->
-        <div id="kartuBerita" style="display:none;"></div>
+    <main class="container">
+        <!-- Tempat untuk 1 Berita Utama (dari link Facebook) -->
+        <div id="kartuBerita" class="kartu-utama" style="display:none;"></div>
+
+        <!-- Berita Otomatis dari CNN -->
+        <h2 class="section-title" style="margin-top: 30px;">Selebriti & Hiburan</h2>
+        <div class="news-grid" id="auto-selebriti"></div>
+
+        <h2 class="section-title">Berita Nasional</h2>
+        <div class="news-grid" id="auto-nasional"></div>
+
+        <h2 class="section-title">Olahraga</h2>
+        <div class="news-grid" id="auto-olahraga"></div>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -31,6 +40,7 @@
         const urlParams = new URLSearchParams(window.location.search);
         const beritaId = urlParams.get('id');
 
+        // 1. Fungsi memuat 1 Berita Utama
         async function muatBaca() {
             if (!beritaId) return;
             const { data, error } = await supabaseClient.from('berita').select('*').eq('id', beritaId).single();
@@ -44,28 +54,68 @@
                 
                 const isVideo = data.gambar_url.match(/\.(mp4|webm|ogg|mov)$/i);
                 const mediaHtml = isVideo 
-                    ? `<video src="${data.gambar_url}" controls style="width:100%; height:200px; object-fit:cover;"></video>` 
-                    : `<img src="${data.gambar_url}" alt="Foto Berita" style="width:100%; height:200px; object-fit:cover;">`;
+                    ? `<video src="${data.gambar_url}" controls style="width:100%; height:220px; object-fit:cover;"></video>` 
+                    : `<img src="${data.gambar_url}" alt="Foto Berita" style="width:100%; height:220px; object-fit:cover;">`;
                 
-                // Teks dipotong sedikit untuk di halaman ini
                 let teksPendek = data.deskripsi.length > 100 ? data.deskripsi.substring(0, 100) + '...' : data.deskripsi;
 
                 document.getElementById('kartuBerita').innerHTML = `
-                    <div class="news-card">
+                    <div class="news-card" style="border: 2px solid #e8202a;">
                         ${mediaHtml}
                         <div class="news-card-content">
-                            <h3 style="font-size: 1.2rem; color: #e8202a; margin-bottom: 10px;">${data.judul}</h3>
+                            <h3 style="font-size: 1.3rem; color: #e8202a; margin-bottom: 10px;">${data.judul}</h3>
                             <div style="font-size: 0.8rem; color: #888; margin-bottom: 15px;">📅 ${tanggalFormat} | 🕒 ${jamFormat} WIB</div>
-                            <p style="font-size: 0.95rem; color: #444; margin-bottom: 20px;">${teksPendek}</p>
-                            
-                            <!-- TOMBOL INI YANG AKAN MEMBAWA PEMBACA KE ARTIKEL PANJANG -->
+                            <p style="font-size: 1rem; color: #444; margin-bottom: 20px;">${teksPendek}</p>
                             <a href="detail.html?id=${data.id}" class="read-more" style="display: block; text-align: center; font-size: 1rem; padding: 10px;">Baca Selengkapnya &rarr;</a>
                         </div>
                     </div>
                 `;
             }
         }
+
+        // 2. Fungsi memuat Berita Otomatis (TANPA TEKS PANJANG)
+        function buatKartuOtomatis(beritaData, containerId, labelKategori) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            if (!beritaData || beritaData.length === 0) return;
+
+            beritaData.forEach(item => {
+                const tanggalObj = new Date(item.pubDate);
+                const tanggalFormat = tanggalObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                const gambar = item.thumbnail; 
+                
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML = `
+                    ${gambar ? `<img src="${gambar}" alt="Foto Berita">` : ''}
+                    <div class="news-card-content">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 10px;"><a href="${item.link}" target="_blank" style="color:#111; text-decoration:none;">${item.title}</a></h3>
+                        <div style="font-size: 0.75rem; color: #888; margin-bottom: 10px;">📅 ${tanggalFormat} | 🌐 ${labelKategori}</div>
+                        <a href="${item.link}" target="_blank" class="read-more">Baca di Sumber Asli &rarr;</a>
+                    </div>`;
+                container.appendChild(card);
+            });
+        }
+
+        async function ambilBeritaOtomatis() {
+            try {
+                const resSelebriti = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/hiburan/rss');
+                buatKartuOtomatis((await resSelebriti.json()).items.slice(0, 3), 'auto-selebriti', 'Hiburan');
+            } catch (e) { console.log("Error Hiburan"); }
+
+            try {
+                const resNasional = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/nasional/rss');
+                buatKartuOtomatis((await resNasional.json()).items.slice(0, 3), 'auto-nasional', 'Nasional');
+            } catch (e) { console.log("Error Nasional"); }
+
+            try {
+                const resOlahraga = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/olahraga/rss');
+                buatKartuOtomatis((await resOlahraga.json()).items.slice(0, 3), 'auto-olahraga', 'Olahraga');
+            } catch (e) { console.log("Error Olahraga"); }
+        }
+
         muatBaca();
+        ambilBeritaOtomatis();
     </script>
 </body>
 </html>
