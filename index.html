@@ -7,39 +7,56 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Header Merah -->
+    <!-- Header Merah dengan 2 Logo -->
     <header class="main-header">
-    <div class="container header-flex">
-        <img src="images.jpeg" alt="Logo" class="logo-img">
-        <h1 class="logo">KEPRI<span>NEWS</span></h1>
-    </div>
-</header>
+        <div class="container header-flex">
+            <img src="logo1.jpg" alt="Logo 1" class="logo-img">
+            <h1 class="logo">KEPRI<span>NEWS</span></h1>
+            <img src="logo2.jpg" alt="Logo 2" class="logo-img">
+        </div>
+    </header>
 
-    <!-- Teks Berjalan (Breaking News) -->
+    <!-- Teks Berjalan (Breaking News) Berwarna -->
     <div class="breaking-bar">
         <div class="container flex-bar">
             <span class="breaking-label">BREAKING NEWS</span>
             <div class="ticker-wrap">
                 <div class="ticker">
-                    <span class="ticker-item">Selamat Datang di Kepri News! Portal berita terpercaya.</span>
-                    <span class="ticker-item">Update cuaca Kepri hari ini: Cerah berawan.</span>
-                    <span class="ticker-item">Pemkab Karimun bangun jembatan senilai Rp 80 M.</span>
+                    <span class="ticker-item"><b style="color:red;">KARIMUN:</b> Pemkab Karimun bangun jembatan senilai Rp 80 M.</span>
+                    <span class="ticker-item"><b style="color:blue;">NASIONAL:</b> Update cuaca hari ini cerah berawan.</span>
+                    <span class="ticker-item"><b style="color:green;">HIBURAN:</b> Konser artis ibu kota akan digelar di Batam.</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Area Berita -->
     <main class="container">
-        <h2 class="section-title">Berita Terbaru</h2>
-        <div class="news-grid" id="news-container">
-            <!-- Berita akan muncul di sini otomatis lewat script.js -->
+        <!-- Area Live TV -->
+        <h2 class="section-title" style="margin-top: 30px;">Live Streaming TV</h2>
+        <div class="tv-grid">
+            <div class="tv-card">
+                <iframe src="https://www.youtube.com/embed/live_stream?channel=UC1B43T1W5gH-8cX7e9g4q7A" allowfullscreen></iframe>
+                <p>TV One</p>
+            </div>
+            <div class="tv-card">
+                <iframe src="https://www.youtube.com/embed/live_stream?channel=UC-2Y8dQb0S6DtpxNgAKoJKA" allowfullscreen></iframe>
+                <p>Metro TV</p>
+            </div>
         </div>
-        
-        
+
+        <!-- Berita Daerah (Dari Admin) -->
+        <h2 class="section-title">Berita Daerah (Kepri)</h2>
+        <div class="news-grid" id="news-container"></div>
+
+        <!-- Berita Otomatis Selebriti -->
+        <h2 class="section-title" style="margin-top: 40px;">Selebriti & Hiburan (Otomatis)</h2>
+        <div class="news-grid" id="auto-selebriti"></div>
+
+        <!-- Berita Otomatis Nasional -->
+        <h2 class="section-title" style="margin-top: 40px;">Berita Nasional (Otomatis)</h2>
+        <div class="news-grid" id="auto-nasional"></div>
     </main>
 
-    <!-- Footer Hak Cipta -->
     <footer>
         <div class="container">
             <p>&copy; 2026 Kepri News. Hak Cipta Dilindungi. Dibuat oleh <strong>Tika Ikbal</strong>.</p>
@@ -47,5 +64,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
 </body>
 </html>
