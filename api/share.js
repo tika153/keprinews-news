@@ -39,8 +39,8 @@ export default async function handler(req, res) {
         </html>
       `);
     } else {
-      // Jika Manusia biasa: Langsung alihkan ke halaman berita asli
-      res.redirect(302, `/baca.html?id=${id}`);
+      // Jika Manusia biasa: Langsung alihkan ke Halaman Utama (Beranda)
+      res.redirect(302, `/index.html`);
     }
   } catch (error) {
     res.status(500).send('Terjadi kesalahan sistem');
