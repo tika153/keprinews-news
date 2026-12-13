@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berita - Kepri News</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Mengatur agar kartu berada tepat di tengah dan tidak terlalu lebar di laptop */
+        .baca-container { max-width: 500px; margin: 40px auto; padding: 0 15px; }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="container header-flex">
+            <h1 class="logo">KEPRI<span>NEWS</span></h1>
+        </div>
+    </header>
+    
+    <main class="baca-container">
+        <!-- Kartu berita akan muncul di sini -->
+        <div id="kartuBerita" style="display:none;"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabaseUrl = 'https://pysoxcwbppsrtlfjsqkj.supabase.co';
+        const supabaseKey = 'sb_publishable_750Z066XzCcobxPwWLx-XA_hF5Tn82m';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const beritaId = urlParams.get('id');
+
+        async function muatBaca() {
+            if (!beritaId) return;
+            const { data, error } = await supabaseClient.from('berita').select('*').eq('id', beritaId).single();
+            
+            if (data) {
+                document.getElementById('kartuBerita').style.display = 'block';
+                
+                const tanggalObj = new Date(data.created_at);
+                const tanggalFormat = tanggalObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                const jamFormat = tanggalObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+                
+                const isVideo = data.gambar_url.match(/\.(mp4|webm|ogg|mov)$/i);
+                const mediaHtml = isVideo 
+                    ? `<video src="${data.gambar_url}" controls style="width:100%; height:200px; object-fit:cover;"></video>` 
+                    : `<img src="${data.gambar_url}" alt="Foto Berita" style="width:100%; height:200px; object-fit:cover;">`;
+                
+                // Teks dipotong sedikit untuk di halaman ini
+                let teksPendek = data.deskripsi.length > 100 ? data.deskripsi.substring(0, 100) + '...' : data.deskripsi;
+
+                document.getElementById('kartuBerita').innerHTML = `
+                    <div class="news-card">
+                        ${mediaHtml}
+                        <div class="news-card-content">
+                            <h3 style="font-size: 1.2rem; color: #e8202a; margin-bottom: 10px;">${data.judul}</h3>
+                            <div style="font-size: 0.8rem; color: #888; margin-bottom: 15px;">📅 ${tanggalFormat} | 🕒 ${jamFormat} WIB</div>
+                            <p style="font-size: 0.95rem; color: #444; margin-bottom: 20px;">${teksPendek}</p>
+                            
+                            <!-- TOMBOL INI YANG AKAN MEMBAWA PEMBACA KE ARTIKEL PANJANG -->
+                            <a href="detail.html?id=${data.id}" class="read-more" style="display: block; text-align: center; font-size: 1rem; padding: 10px;">Baca Selengkapnya &rarr;</a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        muatBaca();
+    </script>
+</body>
+</html>
