@@ -37,7 +37,8 @@ async function ambilBeritaDatabase() {
                 <h3>${item.judul}</h3>
                 <div style="font-size: 0.75rem; color: #888; margin-bottom: 10px;">📅 ${tanggalFormat} | 🕒 ${jamFormat} WIB | ✍️ Admin</div>
                 <p>${teksPendek}</p>
-                <a href="/api/share?id=${item.id}" class="read-more">Baca Selengkapnya &rarr;</a>
+                <!-- INI LANGSUNG KE DETAIL.HTML -->
+                <a href="detail.html?id=${item.id}" class="read-more">Baca Selengkapnya &rarr;</a>
             </div>`;
         container.appendChild(card);
     });
