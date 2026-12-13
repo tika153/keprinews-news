@@ -17,18 +17,32 @@
     <main class="container">
         <div class="admin-box">
             <h2>Buat Berita Baru</h2>
+            
             <div class="form-group">
                 <label>Judul Berita</label>
                 <input type="text" id="inputJudul" placeholder="Masukkan judul...">
             </div>
+
             <div class="form-group">
-                <label>Upload Foto</label>
-                <input type="file" id="inputFoto" accept="image/*">
+                <label>Pilih Kategori</label>
+                <select id="inputKategori" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 15px;">
+                    <option value="Daerah">Daerah (Kepri)</option>
+                    <option value="Nasional">Nasional</option>
+                    <option value="Selebriti">Selebriti</option>
+                    <option value="Olahraga">Olahraga</option>
+                </select>
             </div>
+
+            <div class="form-group">
+                <label>Upload Foto / Video</label>
+                <input type="file" id="inputFoto" accept="image/*,video/*">
+            </div>
+
             <div class="form-group">
                 <label>Isi Berita</label>
                 <textarea rows="5" id="inputDeskripsi" placeholder="Tulis isi berita di sini..."></textarea>
             </div>
+
             <button class="btn-submit" id="btnUpload" onclick="uploadBerita()">Upload Berita</button>
             <br><br>
             <a href="index.html" class="btn-back">&larr; Kembali ke Halaman Utama</a>
@@ -41,14 +55,16 @@
     </main>
 
     <script>
+        // Kunci Rahasia Supabase
         const supabaseUrl = 'https://pysoxcwbppsrtlfjsqkj.supabase.co';
         const supabaseKey = 'sb_publishable_750Z066XzCcobxPwWLx-XA_hF5Tn82m';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-        // Fungsi Upload
+        // Fungsi Upload Berita
         async function uploadBerita() {
             const judul = document.getElementById('inputJudul').value;
             const deskripsi = document.getElementById('inputDeskripsi').value;
+            const kategori = document.getElementById('inputKategori').value;
             const fileInput = document.getElementById('inputFoto');
             const file = fileInput.files[0];
 
@@ -79,7 +95,7 @@
             // 3. Simpan ke Tabel Database
             const { error: dbError } = await supabaseClient
                 .from('berita')
-                .insert([{ judul: judul, deskripsi: deskripsi, gambar_url: publicUrlData.publicUrl }]);
+                .insert([{ judul: judul, deskripsi: deskripsi, gambar_url: publicUrlData.publicUrl, kategori: kategori }]);
 
             if (dbError) {
                 alert('Gagal simpan berita: ' + dbError.message);
@@ -101,10 +117,14 @@
             }
 
             berita.forEach(item => {
+                const tgl = new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
                 const div = document.createElement('div');
                 div.className = 'berita-item';
                 div.innerHTML = `
-                    <span>${item.judul}</span>
+                    <div style="display: flex; flex-direction: column; text-align: left;">
+                        <span style="font-weight: bold; font-size: 0.9rem;">${item.judul} <span style="color:#e8202a; font-size:0.75rem;">[${item.kategori || 'Daerah'}]</span></span>
+                        <span style="font-size: 0.75rem; color: #888;">Diunggah: ${tgl}</span>
+                    </div>
                     <button class="btn-hapus" onclick="hapusBerita(${item.id})">Hapus</button>
                 `;
                 list.appendChild(div);
@@ -124,6 +144,7 @@
             }
         }
 
+        // Jalankan saat halaman dibuka
         muatDaftarBerita();
     </script>
 </body>
