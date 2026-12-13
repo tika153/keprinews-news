@@ -37,14 +37,15 @@ async function ambilBeritaDatabase() {
                 <h3>${item.judul}</h3>
                 <div style="font-size: 0.75rem; color: #888; margin-bottom: 10px;">📅 ${tanggalFormat} | 🕒 ${jamFormat} WIB | ✍️ Admin</div>
                 <p>${teksPendek}</p>
-                <a href="detail.html?id=${item.id}" class="read-more">Baca Selengkapnya &rarr;</a>
+                <!-- TOMBOL INI MENGARAH KE API SHARE.JS UNTUK PREVIEW FACEBOOK -->
+                <a href="/api/share?id=${item.id}" class="read-more">Baca Selengkapnya &rarr;</a>
             </div>`;
         container.appendChild(card);
     });
 }
 
 // ==========================================
-// 2. AMBIL BERITA OTOMATIS (NASIONAL, HIBURAN, OLAHRAGA)
+// 2. AMBIL BERITA OTOMATIS DARI INTERNET (NASIONAL, HIBURAN, OLAHRAGA)
 // ==========================================
 function buatKartuOtomatis(beritaData, containerId, labelKategori) {
     const container = document.getElementById(containerId);
@@ -77,19 +78,16 @@ function buatKartuOtomatis(beritaData, containerId, labelKategori) {
 
 async function ambilBeritaOtomatis() {
     try {
-        // Hiburan
         const resSelebriti = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/hiburan/rss');
         buatKartuOtomatis((await resSelebriti.json()).items.slice(0, 3), 'auto-selebriti', 'Hiburan');
     } catch (e) { console.log("Error Hiburan"); }
 
     try {
-        // Nasional
         const resNasional = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/nasional/rss');
         buatKartuOtomatis((await resNasional.json()).items.slice(0, 3), 'auto-nasional', 'Nasional');
     } catch (e) { console.log("Error Nasional"); }
 
     try {
-        // Olahraga (Pakai CNN Olahraga agar lebih stabil)
         const resOlahraga = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/olahraga/rss');
         buatKartuOtomatis((await resOlahraga.json()).items.slice(0, 3), 'auto-olahraga', 'Olahraga');
     } catch (e) { console.log("Error Olahraga"); }
