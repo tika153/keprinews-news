@@ -37,7 +37,6 @@ async function ambilBeritaDatabase() {
                 <h3>${item.judul}</h3>
                 <div style="font-size: 0.75rem; color: #888; margin-bottom: 10px;">📅 ${tanggalFormat} | 🕒 ${jamFormat} WIB | ✍️ Admin</div>
                 <p>${teksPendek}</p>
-                <!-- TOMBOL INI MENGARAH KE API SHARE.JS UNTUK PREVIEW FACEBOOK -->
                 <a href="/api/share?id=${item.id}" class="read-more">Baca Selengkapnya &rarr;</a>
             </div>`;
         container.appendChild(card);
@@ -45,21 +44,17 @@ async function ambilBeritaDatabase() {
 }
 
 // ==========================================
-// 2. AMBIL BERITA OTOMATIS DARI INTERNET (NASIONAL, HIBURAN, OLAHRAGA)
+// 2. AMBIL BERITA OTOMATIS (TANPA TEKS PANJANG)
 // ==========================================
 function buatKartuOtomatis(beritaData, containerId, labelKategori) {
     const container = document.getElementById(containerId);
     container.innerHTML = '';
     
-    if (!beritaData || beritaData.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:#888;">Berita sedang dimuat atau tidak tersedia.</p>';
-        return;
-    }
+    if (!beritaData || beritaData.length === 0) return;
 
     beritaData.forEach(item => {
         const tanggalObj = new Date(item.pubDate);
         const tanggalFormat = tanggalObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-        const deskripsi = item.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...';
         const gambar = item.thumbnail; 
         
         const card = document.createElement('div');
@@ -67,9 +62,8 @@ function buatKartuOtomatis(beritaData, containerId, labelKategori) {
         card.innerHTML = `
             ${gambar ? `<img src="${gambar}" alt="Foto Berita">` : ''}
             <div class="news-card-content">
-                <h3><a href="${item.link}" target="_blank" style="color:#e8202a; text-decoration:none;">${item.title}</a></h3>
+                <h3 style="font-size: 1.1rem; margin-bottom: 10px;"><a href="${item.link}" target="_blank" style="color:#111; text-decoration:none;">${item.title}</a></h3>
                 <div style="font-size: 0.75rem; color: #888; margin-bottom: 10px;">📅 ${tanggalFormat} | 🌐 ${labelKategori}</div>
-                <p>${deskripsi}</p>
                 <a href="${item.link}" target="_blank" class="read-more">Baca di Sumber Asli &rarr;</a>
             </div>`;
         container.appendChild(card);
