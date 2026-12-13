@@ -5,15 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - Kepri News</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        .admin-box { background: white; padding: 20px; border-radius: 8px; margin-top: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .admin-box h2 { color: #e8202a; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
-        .btn-submit { background: #e8202a; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
-        .btn-back { display: inline-block; margin-top: 15px; color: #666; text-decoration: none; }
-    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <header class="main-header">
@@ -27,20 +19,112 @@
             <h2>Buat Berita Baru</h2>
             <div class="form-group">
                 <label>Judul Berita</label>
-                <input type="text" placeholder="Masukkan judul...">
+                <input type="text" id="inputJudul" placeholder="Masukkan judul...">
             </div>
             <div class="form-group">
-                <label>Upload Foto / Video</label>
-                <input type="file" accept="image/*, video/*">
+                <label>Upload Foto</label>
+                <input type="file" id="inputFoto" accept="image/*">
             </div>
             <div class="form-group">
                 <label>Isi Berita</label>
-                <textarea rows="5" placeholder="Tulis isi berita di sini..."></textarea>
+                <textarea rows="5" id="inputDeskripsi" placeholder="Tulis isi berita di sini..."></textarea>
             </div>
-            <button class="btn-submit" onclick="alert('Maaf Tika, di Vercel tombol ini belum bisa menyimpan data. Kita butuh database untuk membuatnya berfungsi.')">Upload Berita</button>
-            <br>
+            <button class="btn-submit" id="btnUpload" onclick="uploadBerita()">Upload Berita</button>
+            <br><br>
             <a href="index.html" class="btn-back">&larr; Kembali ke Halaman Utama</a>
         </div>
+
+        <div class="admin-box" style="margin-top: 20px;">
+            <h2>Daftar Berita (Hapus)</h2>
+            <div id="listBerita"></div>
+        </div>
     </main>
+
+    <script>
+        const supabaseUrl = 'https://pysoxcwbppsrtlfjsqkj.supabase.co';
+        const supabaseKey = 'sb_publishable_750Z066XzCcobxPwWLx-XA_hF5Tn82m';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        // Fungsi Upload
+        async function uploadBerita() {
+            const judul = document.getElementById('inputJudul').value;
+            const deskripsi = document.getElementById('inputDeskripsi').value;
+            const fileInput = document.getElementById('inputFoto');
+            const file = fileInput.files[0];
+
+            if (!judul || !deskripsi || !file) {
+                alert('Mohon isi judul, deskripsi, dan pilih foto!');
+                return;
+            }
+
+            document.getElementById('btnUpload').innerText = 'Sedang Mengunggah...';
+
+            // 1. Upload Foto ke Storage Supabase
+            const fileName = `${Date.now()}_${file.name}`;
+            const { error: uploadError } = await supabaseClient.storage
+                .from('foto-berita')
+                .upload(fileName, file);
+
+            if (uploadError) {
+                alert('Gagal upload foto: ' + uploadError.message);
+                document.getElementById('btnUpload').innerText = 'Upload Berita';
+                return;
+            }
+
+            // 2. Ambil Link Foto
+            const { data: publicUrlData } = supabaseClient.storage
+                .from('foto-berita')
+                .getPublicUrl(fileName);
+
+            // 3. Simpan ke Tabel Database
+            const { error: dbError } = await supabaseClient
+                .from('berita')
+                .insert([{ judul: judul, deskripsi: deskripsi, gambar_url: publicUrlData.publicUrl }]);
+
+            if (dbError) {
+                alert('Gagal simpan berita: ' + dbError.message);
+                document.getElementById('btnUpload').innerText = 'Upload Berita';
+            } else {
+                alert('Berita berhasil diupload!');
+                window.location.reload();
+            }
+        }
+
+        // Fungsi Memuat Daftar Berita & Tombol Hapus
+        async function muatDaftarBerita() {
+            const { data: berita, error } = await supabaseClient.from('berita').select('*').order('created_at', { ascending: false });
+            const list = document.getElementById('listBerita');
+            
+            if (error || berita.length === 0) {
+                list.innerHTML = '<p>Belum ada berita.</p>';
+                return;
+            }
+
+            berita.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'berita-item';
+                div.innerHTML = `
+                    <span>${item.judul}</span>
+                    <button class="btn-hapus" onclick="hapusBerita(${item.id})">Hapus</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Fungsi Hapus Berita
+        async function hapusBerita(id) {
+            if (confirm('Yakin ingin menghapus berita ini?')) {
+                const { error } = await supabaseClient.from('berita').delete().eq('id', id);
+                if (error) {
+                    alert('Gagal menghapus: ' + error.message);
+                } else {
+                    alert('Berita dihapus!');
+                    window.location.reload();
+                }
+            }
+        }
+
+        muatDaftarBerita();
+    </script>
 </body>
 </html>
