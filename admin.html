@@ -6,6 +6,17 @@
     <title>Dashboard Admin - Kepri News</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .admin-box { background: white; padding: 25px; border-radius: 12px; margin-top: 40px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .admin-box h2 { color: #e8202a; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; color: #333; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; }
+        .btn-submit { background: #e8202a; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; font-size: 1rem; }
+        .btn-submit:hover { background: #c0392b; }
+        .berita-item { display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 15px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #eee; }
+        .btn-hapus { background: #d9534f; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+    </style>
 </head>
 <body>
     <header class="main-header">
@@ -15,137 +26,128 @@
     </header>
 
     <main class="container">
-        <div class="admin-box">
-            <h2>Buat Berita Baru</h2>
-            
+        <!-- Kotak Login -->
+        <div class="admin-box" id="loginSection">
+            <h2>Masuk Admin</h2>
             <div class="form-group">
-                <label>Judul Berita</label>
-                <input type="text" id="inputJudul" placeholder="Masukkan judul...">
+                <label>Username</label>
+                <input type="text" id="loginUser" placeholder="Masukkan username...">
             </div>
-
             <div class="form-group">
-                <label>Pilih Kategori</label>
-                <select id="inputKategori" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 15px;">
-                    <option value="Daerah">Daerah (Kepri)</option>
-                    <option value="Nasional">Nasional</option>
-                    <option value="Selebriti">Selebriti</option>
-                    <option value="Olahraga">Olahraga</option>
-                </select>
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Masukkan password...">
             </div>
-
-            <div class="form-group">
-                <label>Upload Foto / Video</label>
-                <input type="file" id="inputFoto" accept="image/*,video/*">
-            </div>
-
-            <div class="form-group">
-                <label>Isi Berita</label>
-                <textarea rows="5" id="inputDeskripsi" placeholder="Tulis isi berita di sini..."></textarea>
-            </div>
-
-            <button class="btn-submit" id="btnUpload" onclick="uploadBerita()">Upload Berita</button>
-            <br><br>
-            <a href="index.html" class="btn-back">&larr; Kembali ke Halaman Utama</a>
+            <button class="btn-submit" onclick="prosesLogin()">Login</button>
         </div>
 
-        <div class="admin-box" style="margin-top: 20px;">
-            <h2>Daftar Berita (Hapus)</h2>
-            <div id="listBerita"></div>
+        <!-- Area Admin (Sembunyi secara default) -->
+        <div id="adminSection" style="display: none;">
+            <div class="admin-box">
+                <h2>Buat Berita Baru</h2>
+                <div class="form-group">
+                    <label>Judul Berita</label>
+                    <input type="text" id="inputJudul" placeholder="Masukkan judul...">
+                </div>
+                <div class="form-group">
+                    <label>Pilih Kategori</label>
+                    <select id="inputKategori">
+                        <option value="Daerah">Daerah (Kepri)</option>
+                        <option value="Nasional">Nasional</option>
+                        <option value="Selebriti">Selebriti</option>
+                        <option value="Olahraga">Olahraga</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Upload Foto / Video</label>
+                    <input type="file" id="inputFoto" accept="image/*,video/*">
+                </div>
+                <div class="form-group">
+                    <label>Isi Berita</label>
+                    <textarea rows="5" id="inputDeskripsi" placeholder="Tulis isi berita di sini..."></textarea>
+                </div>
+                <button class="btn-submit" id="btnUpload" onclick="uploadBerita()">Upload Berita</button>
+                <br><br>
+                <a href="index.html" class="btn-back" style="display:block; text-align:center; color:#666;">&larr; Kembali ke Halaman Utama</a>
+            </div>
+
+            <div class="admin-box" style="margin-top: 20px;">
+                <h2>Daftar Berita (Hapus)</h2>
+                <div id="listBerita"></div>
+            </div>
         </div>
     </main>
 
     <script>
-        // Kunci Rahasia Supabase
         const supabaseUrl = 'https://pysoxcwbppsrtlfjsqkj.supabase.co';
         const supabaseKey = 'sb_publishable_750Z066XzCcobxPwWLx-XA_hF5Tn82m';
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-        // Fungsi Upload Berita
+        // --- LOGIKA LOGIN SEDERHANA ---
+        function prosesLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            if (user === 'TIKA' && pass === 'RAHASIA123') {
+                localStorage.setItem('isAdminLoggedIn', 'true');
+                cekStatusLogin();
+            } else {
+                alert('Username atau Password salah!');
+            }
+        }
+
+        function cekStatusLogin() {
+            if (localStorage.getItem('isAdminLoggedIn') === 'true') {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('adminSection').style.display = 'block';
+                muatDaftarBerita();
+            }
+        }
+        cekStatusLogin(); // Jalankan saat halaman dimuat
+
+        // --- FUNGSI UPLOAD & HAPUS ---
         async function uploadBerita() {
             const judul = document.getElementById('inputJudul').value;
             const deskripsi = document.getElementById('inputDeskripsi').value;
             const kategori = document.getElementById('inputKategori').value;
-            const fileInput = document.getElementById('inputFoto');
-            const file = fileInput.files[0];
+            const file = document.getElementById('inputFoto').files[0];
 
-            if (!judul || !deskripsi || !file) {
-                alert('Mohon isi judul, deskripsi, dan pilih foto!');
-                return;
-            }
-
+            if (!judul || !deskripsi || !file) { alert('Mohon isi judul, deskripsi, dan pilih foto!'); return; }
             document.getElementById('btnUpload').innerText = 'Sedang Mengunggah...';
 
-            // 1. Upload Foto ke Storage Supabase
             const fileName = `${Date.now()}_${file.name}`;
-            const { error: uploadError } = await supabaseClient.storage
-                .from('foto-berita')
-                .upload(fileName, file);
+            const { error: uploadError } = await supabaseClient.storage.from('foto-berita').upload(fileName, file);
+            if (uploadError) { alert('Gagal upload foto: ' + uploadError.message); document.getElementById('btnUpload').innerText = 'Upload Berita'; return; }
 
-            if (uploadError) {
-                alert('Gagal upload foto: ' + uploadError.message);
-                document.getElementById('btnUpload').innerText = 'Upload Berita';
-                return;
-            }
+            const { data: publicUrlData } = supabaseClient.storage.from('foto-berita').getPublicUrl(fileName);
+            const { error: dbError } = await supabaseClient.from('berita').insert([{ judul, deskripsi, gambar_url: publicUrlData.publicUrl, kategori }]);
 
-            // 2. Ambil Link Foto
-            const { data: publicUrlData } = supabaseClient.storage
-                .from('foto-berita')
-                .getPublicUrl(fileName);
-
-            // 3. Simpan ke Tabel Database
-            const { error: dbError } = await supabaseClient
-                .from('berita')
-                .insert([{ judul: judul, deskripsi: deskripsi, gambar_url: publicUrlData.publicUrl, kategori: kategori }]);
-
-            if (dbError) {
-                alert('Gagal simpan berita: ' + dbError.message);
-                document.getElementById('btnUpload').innerText = 'Upload Berita';
-            } else {
-                alert('Berita berhasil diupload!');
-                window.location.reload();
-            }
+            if (dbError) { alert('Gagal simpan berita: ' + dbError.message); document.getElementById('btnUpload').innerText = 'Upload Berita'; } 
+            else { alert('Berita berhasil diupload!'); window.location.reload(); }
         }
 
-        // Fungsi Memuat Daftar Berita & Tombol Hapus
         async function muatDaftarBerita() {
             const { data: berita, error } = await supabaseClient.from('berita').select('*').order('created_at', { ascending: false });
             const list = document.getElementById('listBerita');
-            
-            if (error || berita.length === 0) {
-                list.innerHTML = '<p>Belum ada berita.</p>';
-                return;
-            }
+            if (error || berita.length === 0) { list.innerHTML = '<p>Belum ada berita.</p>'; return; }
 
             berita.forEach(item => {
                 const tgl = new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-                const div = document.createElement('div');
-                div.className = 'berita-item';
-                div.innerHTML = `
-                    <div style="display: flex; flex-direction: column; text-align: left;">
-                        <span style="font-weight: bold; font-size: 0.9rem;">${item.judul} <span style="color:#e8202a; font-size:0.75rem;">[${item.kategori || 'Daerah'}]</span></span>
-                        <span style="font-size: 0.75rem; color: #888;">Diunggah: ${tgl}</span>
-                    </div>
-                    <button class="btn-hapus" onclick="hapusBerita(${item.id})">Hapus</button>
-                `;
-                list.appendChild(div);
+                list.innerHTML += `
+                    <div class="berita-item">
+                        <div>
+                            <span style="font-weight: bold;">${item.judul} <span style="color:#e8202a; font-size:0.8rem;">[${item.kategori}]</span></span><br>
+                            <span style="font-size: 0.8rem; color: #888;">Diunggah: ${tgl}</span>
+                        </div>
+                        <button class="btn-hapus" onclick="hapusBerita(${item.id})">Hapus</button>
+                    </div>`;
             });
         }
 
-        // Fungsi Hapus Berita
         async function hapusBerita(id) {
             if (confirm('Yakin ingin menghapus berita ini?')) {
                 const { error } = await supabaseClient.from('berita').delete().eq('id', id);
-                if (error) {
-                    alert('Gagal menghapus: ' + error.message);
-                } else {
-                    alert('Berita dihapus!');
-                    window.location.reload();
-                }
+                if (error) { alert('Gagal menghapus: ' + error.message); } else { window.location.reload(); }
             }
         }
-
-        // Jalankan saat halaman dibuka
-        muatDaftarBerita();
     </script>
 </body>
 </html>
