@@ -44,18 +44,21 @@ async function ambilBeritaDatabase() {
 }
 
 // ==========================================
-// 2. AMBIL BERITA OTOMATIS DARI INTERNET (ASLI, TANPA DUMMY)
+// 2. AMBIL BERITA OTOMATIS (NASIONAL, HIBURAN, OLAHRAGA)
 // ==========================================
 function buatKartuOtomatis(beritaData, containerId, labelKategori) {
     const container = document.getElementById(containerId);
     container.innerHTML = '';
     
+    if (!beritaData || beritaData.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#888;">Berita sedang dimuat atau tidak tersedia.</p>';
+        return;
+    }
+
     beritaData.forEach(item => {
         const tanggalObj = new Date(item.pubDate);
         const tanggalFormat = tanggalObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         const deskripsi = item.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...';
-        
-        // Hanya gunakan gambar jika disediakan oleh sumber berita asli
         const gambar = item.thumbnail; 
         
         const card = document.createElement('div');
@@ -74,21 +77,22 @@ function buatKartuOtomatis(beritaData, containerId, labelKategori) {
 
 async function ambilBeritaOtomatis() {
     try {
-        // Berita Selebriti & Hiburan dari CNN Indonesia
+        // Hiburan
         const resSelebriti = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/hiburan/rss');
         buatKartuOtomatis((await resSelebriti.json()).items.slice(0, 3), 'auto-selebriti', 'Hiburan');
-        
-        // Berita Nasional dari CNN Indonesia
-        const resNasional = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/nasional/rss');
-        buatKartuOtomatis((await resNasional.json()).slice(0, 3), 'auto-nasional', 'Nasional');
-        
-        // Berita Olahraga (Bola) dari Detikcom
-        const resBola = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://rss.detik.com/index.php/detikcom');
-        buatKartuOtomatis((await resBola.json()).items.slice(0, 3), 'auto-olahraga', 'Olahraga');
+    } catch (e) { console.log("Error Hiburan"); }
 
-    } catch (error) { 
-        console.error("Gagal ambil berita otomatis", error); 
-    }
+    try {
+        // Nasional
+        const resNasional = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/nasional/rss');
+        buatKartuOtomatis((await resNasional.json()).items.slice(0, 3), 'auto-nasional', 'Nasional');
+    } catch (e) { console.log("Error Nasional"); }
+
+    try {
+        // Olahraga (Pakai CNN Olahraga agar lebih stabil)
+        const resOlahraga = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.cnnindonesia.com/olahraga/rss');
+        buatKartuOtomatis((await resOlahraga.json()).items.slice(0, 3), 'auto-olahraga', 'Olahraga');
+    } catch (e) { console.log("Error Olahraga"); }
 }
 
 // Jalankan semua fungsi
