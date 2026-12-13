@@ -40,7 +40,7 @@ export default async function handler(req, res) {
       `);
     } else {
       // Jika Manusia biasa: Langsung alihkan ke halaman berita asli
-      res.redirect(302, `/detail.html?id=${id}`);
+      res.redirect(302, `/baca.html?id=${id}`);
     }
   } catch (error) {
     res.status(500).send('Terjadi kesalahan sistem');
